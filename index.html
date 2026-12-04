@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>CODI como ERP</title>
+<meta name="description" content="Qué tiene CODI y qué le falta para ser un ERP completo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#100c1a);--soft:light-dark(#f5f0fb,#17112a);--panel:light-dark(#ffffff,#1c1532);
+--ink:light-dark(#1d1530,#efeaf8);--dim:light-dark(#5d566e,#ada5c2);--line:light-dark(#e6def2,#2f2747);
+--pu:light-dark(#5b2a9e,#b896f2);
+--ok:light-dark(#157048,#5fd39a);--mid:light-dark(#a86200,#f2b350);--no:light-dark(#b3261e,#f28b82)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.12;margin:0}
+h1{font-size:clamp(28px,4.4vw,46px);max-width:22ch}
+h2{font-size:clamp(23px,3vw,32px);margin-bottom:.35em}
+h3{font-size:18px}
+p{margin:.45em 0 0;max-width:72ch}
+.top{background:var(--soft)}
+.lede{font-size:18px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px;margin-top:24px}
+.score div{border-top:4px solid var(--c);padding-top:8px}
+.score b{display:block;font:700 clamp(28px,3.6vw,40px)/1 Poppins,sans-serif;color:var(--c)}
+.score span{color:var(--dim);font-size:14px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:18px;background:var(--line)}
+.bar i{display:block;height:100%}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.filters button{font:600 14px Inter,sans-serif;padding:9px 14px;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--pu);border-color:var(--pu);color:#fff}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 32px}
+@media(min-width:960px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.group{margin-bottom:26px;break-inside:avoid}
+.group h3{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:2px}
+.group h3 small{font:500 13px Inter,sans-serif;color:var(--dim)}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:start}
+.item input{width:19px;height:19px;margin:2px 0 0;accent-color:var(--pu)}
+.item b{font-weight:600}
+.item p{grid-column:2/-1;margin:0;font-size:14.5px;color:var(--dim)}
+.tag{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:12px;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.item.done b{text-decoration:line-through;color:var(--dim)}
+.cycle{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:10px;margin-top:18px}
+.step{border-radius:12px;padding:14px;background:color-mix(in srgb,var(--c) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.step .k{font-size:12.5px;font-weight:600;color:var(--c)}
+.step b{display:block;font:700 17px/1.2 Poppins,sans-serif;margin:3px 0 4px}
+.step span{font-size:14px;color:var(--dim)}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:16px;margin-top:18px}
+.ph{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--pu);border-radius:12px;padding:16px}
+.ph .when{color:var(--pu);font-weight:600;font-size:14px}
+.ph ul{margin:.5em 0 0;padding-left:1.1em}
+.ph li{margin:.3em 0;font-size:15px}
+.soft{background:var(--soft)}
+.note{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="in">
+    <h1>CODI ya tiene la base de un ERP; le falta el ciclo de compra y venta</h1>
+    <p class="lede">Contabilidad, facturación electrónica, tesorería, inventario, nómina e impuestos ya están. Lo que falta es lo que pasa antes de la factura: cotizar, pedir, aprobar y recibir. Y también activos fijos, la programación de pagos y la consolidación de varias empresas.</p>
+    <div class="score" id="score"></div>
+    <div class="bar" id="bar"></div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in">
+    <h2>El ciclo de una empresa en CODI</h2>
+    <p>Así se ve hoy el recorrido completo de una compra y de una venta: la contabilidad y el cobro están; los primeros pasos no.</p>
+    <div class="cycle" id="cycle"></div>
+  </div>
+</section>
+
+<section class="band soft">
+  <div class="in">
+    <h2>Checklist</h2>
+    <p class="note" style="margin:-2px 0 14px">Las casillas son para su seguimiento y se guardan solo en este navegador.</p>
+    <div class="filters" id="filters">
+      <button type="button" data-f="all" aria-pressed="true">Todo</button>
+      <button type="button" data-f="ok" aria-pressed="false">Tenemos</button>
+      <button type="button" data-f="mid" aria-pressed="false">A medias</button>
+      <button type="button" data-f="no" aria-pressed="false">Falta</button>
+    </div>
+    <div class="cols" id="list"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Orden recomendado</h2>
+    <p>Primero cerrar el ciclo comprar → vender → pagar → cobrar, que es lo que cualquier empresa espera de un ERP. El resto, según el segmento que se quiera atacar.</p>
+    <div class="phases" id="phases"></div>
+  </div>
+</section>
+
+<footer class="band soft">
+  <div class="in">
+    <p class="note">Análisis del 4 de diciembre de 2026 sobre el código del backend de CODI. «Tenemos» = existe en el código; «A medias» = existe en parte o para otro uso; «Falta» = no existe. Algunos módulos dependen de licencia y no están activos para todos los clientes.</p>
+  </div>
+</footer>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LBL = {ok:'Tenemos', mid:'A medias', no:'Falta'};
+const COL = {ok:'var(--ok)', mid:'var(--mid)', no:'var(--no)'};
+
+const CYCLE = [
+ ['no','Compras','Requisición → orden de compra → aprobación → recepción'],
+ ['ok','Factura de compra','Con retenciones, documento soporte y causación'],
+ ['mid','Pago a proveedores','Comprobante de egreso sí; programación y archivo bancario no'],
+ ['no','Ventas','Cotización → pedido → remisión'],
+ ['ok','Factura de venta','Electrónica DIAN, notas, recurrentes'],
+ ['ok','Cobro','Pasarela propia, recibos, cartera y conciliación'],
+];
+
+const G = [
+ ['Finanzas y contabilidad', [
+  ['ok','Contabilidad NIIF y PUC','Comprobantes, cierres, auxiliares, balances y estados financieros.'],
+  ['ok','Centros de costo y líneas de negocio','Para ver resultados por área o unidad.'],
+  ['ok','Presupuesto','Presupuesto por cuenta y periodo, con su ejecución.'],
+  ['ok','Moneda extranjera','Tasas oficiales (TRM, Banxico, DOF) y auxiliares en dólares.'],
+  ['mid','Flujo de caja','Hay flujo de caja histórico; falta la proyección según vencimientos de cartera y cuentas por pagar.'],
+  ['no','Activos fijos','Registro de activos, depreciación contable y fiscal, bajas y revaluaciones.'],
+  ['no','Consolidación de grupos','Estados financieros consolidados de varias empresas con eliminación de operaciones entre ellas. «Mis copropiedades» ya da el resumen, pero no consolida.'],
+ ]],
+ ['Ventas', [
+  ['ok','Factura electrónica','DIAN, notas crédito y débito, documento soporte.'],
+  ['ok','Facturas recurrentes','Cobros periódicos automáticos.'],
+  ['ok','Catálogo de productos','Productos y servicios con su cuenta contable e inventario.'],
+  ['mid','Punto de venta','Llegan las ventas de sistemas de terceros por la API; no hay un POS propio.'],
+  ['no','Cotizaciones y pedidos','Cotizar, convertir en pedido y luego en factura.'],
+  ['no','Remisiones','Entregar mercancía antes de facturar.'],
+  ['no','Listas de precios y descuentos','Precios por cliente, por volumen o por temporada.'],
+  ['no','Comisiones de vendedores','Calcular y liquidar comisiones por venta o recaudo.'],
+  ['no','CRM','Prospectos, embudo comercial y seguimiento. Hoy solo existe el formulario de la página web.'],
+ ]],
+ ['Compras y pagos', [
+  ['ok','Factura de compra','Con retenciones, impuestos y causación automática.'],
+  ['ok','Comprobante de egreso y anticipos','Pagos, cruces de anticipos y notas de proveedor.'],
+  ['no','Requisiciones y órdenes de compra','Pedir, aprobar y enviar la orden al proveedor.'],
+  ['no','Recepción contra la orden','Recibir la mercancía y cruzar orden, recepción y factura.'],
+  ['no','Programación de pagos','Escoger qué facturas pagar, generar el archivo del banco y contabilizarlo solo.'],
+  ['no','Legalización de gastos','Viáticos, caja menor y anticipos a empleados.'],
+ ]],
+ ['Inventario y operación', [
+  ['ok','Bodegas y movimientos','Entradas, salidas y existencias por bodega.'],
+  ['ok','Costo promedio','Costeo por periodo integrado con la contabilidad.'],
+  ['mid','Inventario avanzado','Falta lotes, seriales, vencimientos, traslados entre bodegas, conteos físicos y puntos de reorden.'],
+  ['no','Producción','Listas de materiales, órdenes de producción y costo del producto. Solo si se apunta a manufactura.'],
+  ['no','Proyectos y horas','Horas por proyecto o contrato y su rentabilidad.'],
+ ]],
+ ['Personas', [
+  ['ok','Nómina','Novedades, vacaciones, nómina electrónica, PILA, archivo del banco y certificados (Colombia).'],
+  ['no','Portal del empleado','Desprendibles, certificados y solicitudes desde la app.'],
+ ]],
+ ['Tesorería', [
+  ['ok','Bancos y conciliación','Extractos, conciliación bancaria y gastos bancarios.'],
+  ['ok','Pasarela de pagos propia','PSE, Bre-B, tarjetas y efectivo, conciliados con la contabilidad.'],
+ ]],
+ ['Impuestos', [
+  ['ok','Retenciones e impuestos','Retención en la fuente, ReteIVA, ICA.'],
+  ['ok','Exógena y módulo tributario','Medios magnéticos, IVA, renta y calendario tributario.'],
+  ['ok','Revisoría fiscal','Pruebas, criterios y firmas.'],
+ ]],
+ ['Plataforma', [
+  ['ok','Roles y permisos','Matriz de permisos por usuario y módulo.'],
+  ['ok','Importación masiva','Carga de documentos y comprobantes desde Excel.'],
+  ['ok','API e integraciones','Llaves, webhooks y conexión con sistemas externos.'],
+  ['ok','Asistente de IA','Consultas y procesos por chat, también por MCP.'],
+  ['no','Flujos de aprobación','Cadenas de aprobación configurables para compras, pagos y gastos. Hoy solo hay aprobaciones en reservas y cuentas bancarias.'],
+ ]],
+];
+
+const P = [
+ ['Fase 1','2–3 meses','Cerrar el ciclo de compra y venta',['Cotizaciones, pedidos y remisiones.','Requisiciones y órdenes de compra con recepción.','Programación de pagos a proveedores con archivo bancario.','Flujos de aprobación (los necesitan las compras y los pagos).']],
+ ['Fase 2','1–2 meses','Lo que pide el contador',['Activos fijos con depreciación contable y fiscal.','Flujo de caja proyectado.','Legalización de gastos y caja menor.','Listas de precios y comisiones.']],
+ ['Fase 3','Según el segmento','Para crecer a empresas más grandes',['Consolidación de grupos empresariales.','Inventario avanzado (lotes, seriales, conteos).','Proyectos y horas.','Portal del empleado.']],
+ ['Opcional','—','Solo si un segmento lo pide',['Producción para manufactura.','CRM propio.','Punto de venta propio.']],
+];
+
+const KEY = 'codi-erp-checks';
+let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+let filter = 'all';
+
+document.getElementById('cycle').innerHTML = CYCLE.map((c, i) => '<div class="step" style="--c:'+COL[c[0]]+'"><div class="k">'+(i+1)+' · '+LBL[c[0]]+'</div><b>'+esc(c[1])+'</b><span>'+esc(c[2])+'</span></div>').join('');
+document.getElementById('phases').innerHTML = P.map(p => '<div class="ph"><div class="when">'+esc(p[0])+' · '+esc(p[1])+'</div><h3 style="margin-top:4px">'+esc(p[2])+'</h3><ul>'+p[3].map(x => '<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('');
+
+function render(){
+  const all = G.flatMap(g => g[1]);
+  const n = {ok:0, mid:0, no:0}; all.forEach(i => n[i[0]]++);
+  document.getElementById('score').innerHTML = ['ok','mid','no'].map(k => '<div style="--c:'+COL[k]+'"><b>'+n[k]+'</b><span>'+LBL[k]+' de '+all.length+' puntos</span></div>').join('');
+  document.getElementById('bar').innerHTML = ['ok','mid','no'].map(k => '<i style="width:'+(n[k]/all.length*100)+'%;background:'+COL[k]+'"></i>').join('');
+  document.getElementById('list').innerHTML = G.map((g, gi) => {
+    const items = g[1].map((it, ii) => ({it, id: gi+'-'+ii})).filter(x => filter === 'all' || x.it[0] === filter);
+    if (!items.length) return '';
+    return '<div class="group"><h3>'+esc(g[0])+'<small>'+g[1].filter(i => i[0]==='ok').length+' de '+g[1].length+' listos</small></h3>' +
+      items.map(({it, id}) => '<label class="item'+(done[id]?' done':'')+'" style="--c:'+COL[it[0]]+'"><input type="checkbox" data-id="'+id+'"'+(done[id]?' checked':'')+'><b>'+esc(it[1])+'</b><span class="tag">'+LBL[it[0]]+'</span><p>'+esc(it[2])+'</p></label>').join('') + '</div>';
+  }).join('');
+}
+document.getElementById('filters').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+});
+document.getElementById('list').addEventListener('change', e => {
+  const id = e.target.dataset.id; if (!id) return;
+  done[id] = e.target.checked;
+  try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (err) {}
+  e.target.closest('.item').classList.toggle('done', e.target.checked);
+});
+render();
+}
+</script>
+</body>
+</html>
